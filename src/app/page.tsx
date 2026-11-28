@@ -152,11 +152,18 @@ export default function Home() {
     setPreparing(false);
   }
 
-  function dismissOffer() {
+  function clearOffer() {
     cancelLayoutRequest();
-    if (offeredField) setFocusTarget({ id: offeredField });
     setOfferedField(null);
     failures.current = null;
+  }
+
+  function dismissOffer() {
+    if (offeredField) {
+      const error = validateField(offeredField, answers);
+      setFocusTarget({ id: error === "missing_other_purpose" ? "otherPurpose" : offeredField });
+    }
+    clearOffer();
   }
 
   async function acceptOffer(useBuiltIn: boolean) {
@@ -233,7 +240,7 @@ export default function Home() {
     lastEditedField.current = field;
     if ((offeredField === field || failures.current?.field === field) && !error) {
       failures.current = null;
-      if (offeredField === field) dismissOffer();
+      if (offeredField === field) clearOffer();
     }
 
     latestAnswers.current = nextAnswers;
