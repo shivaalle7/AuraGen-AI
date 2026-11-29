@@ -37,6 +37,16 @@ Each server process allows up to five live attempts with this configuration. Fai
 
 Form answers stay in the browser. The server receives the affected field ID, error code, and repeat count. The layout validator checks that every field appears exactly once.
 
+## Frontend accessibility regression check
+
+Use fictional data in the simulated demo. Load the sample application and correct its income and loan amount before testing the loan purpose field. Select Other as the loan purpose and leave its description empty. Submit twice within 30 seconds to trigger the adaptive offer for that field.
+
+- Enter a valid description while the offer is visible. The offer should clear without moving keyboard focus away from the description textarea.
+- Clear the description and trigger the offer again. Choose **Stay in standard view**. Keyboard focus should return to the description textarea so it can be corrected immediately.
+- Complete the description and submit again. Confirm that the other form answers remain intact.
+
+These are manual regression steps for the focus-handling behavior introduced in pull request #11; they do not require a live model call.
+
 ## Checks
 
 ```powershell
