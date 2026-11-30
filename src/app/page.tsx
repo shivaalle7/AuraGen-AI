@@ -56,6 +56,12 @@ export default function Home() {
   const [preparing, setPreparing] = useState(false);
   const request = useRef<AbortController | null>(null);
   const activeSections = guided && adaptedLayout ? adaptedLayout : sections;
+  const visibleFields = guided ? activeSections[step].fields : allFields;
+  const visibleFieldCount = visibleFields.length
+    + Number(visibleFields.includes("purpose") && answers.purpose === "Other");
+  const visibleErrorCount = visibleFields.filter((field) => errors[field]).length;
+  const cognitiveLoadScore = submitted ? 0 : Math.min(100, visibleFieldCount * 10 + visibleErrorCount * 15);
+
   const lastStep = step === activeSections.length - 1;
   const remainingCorrections = repairField === null
     ? null
@@ -316,6 +322,16 @@ export default function Home() {
               <p className="mt-2 text-sm text-slate-600">Fills the form with fictional answers and two values to correct.</p>
             </div>
           )}
+          <section aria-labelledby="cognitive-load-heading" className="mt-5 rounded-xl border border-slate-200 bg-white p-4">
+            <div className="flex items-center justify-between gap-3">
+              <h2 id="cognitive-load-heading" className="text-sm font-semibold">Estimated cognitive load</h2>
+              <span className="text-sm font-semibold tabular-nums">{cognitiveLoadScore}/100</span>
+            </div>
+            <meter aria-labelledby="cognitive-load-heading" min={0} max={100} value={cognitiveLoadScore}
+              className="mt-2 block h-3 w-full" />
+            <p className="mt-2 text-xs text-slate-600">Based on the fields and validation errors visible in this view.</p>
+          </section>
+
           {offeredSection !== null && (
             <aside aria-labelledby="guided-offer-heading" className="mt-5 rounded-xl border border-teal-200 bg-teal-50 p-4">
               <div role="status">
