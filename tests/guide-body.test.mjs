@@ -48,3 +48,22 @@ test("counts streamed bytes and cancels an oversized body without reading subseq
   assert.equal(chunksRead, 2);
   assert.equal(cancelled, true);
 });
+
+test("rejects missing and empty JSON bodies", async () => {
+  assert.equal((await readGuideBody(request(null))).status, 400);
+  assert.equal((await readGuideBody(request(""))).status, 400);
+});
+
+test("accepts valid UTF-8 split across stream chunks", async () => {
+  const expected = { label: "é" };
+  const bytes = new TextEncoder().encode(JSON.stringify(expected));
+  const split = bytes.indexOf(0xc3) + 1;
+  const body = new ReadableStream({
+    start(controller) {
+      controller.enqueue(bytes.subarray(0, split));
+      controller.enqueue(bytes.subarray(split));
+      controller.close();
+    },
+  });
+  assert.deepEqual(await readGuideBody(request(body)), { ok: true, value: expected });
+});
