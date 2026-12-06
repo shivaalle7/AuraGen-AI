@@ -67,3 +67,25 @@ test("accepts valid UTF-8 split across stream chunks", async () => {
   });
   assert.deepEqual(await readGuideBody(request(body)), { ok: true, value: expected });
 });
+
+test("enforces the byte boundary without a content-length header", async () => {
+  const encoder = new TextEncoder();
+  const json = JSON.stringify({ label: "é" });
+  const padding = 256 - encoder.encode(json).byteLength;
+  for (const extra of [0, 1]) {
+    const bytes = encoder.encode(json + " ".repeat(padding + extra));
+    const stream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(bytes.subarray(0, 128));
+        controller.enqueue(bytes.subarray(128));
+        controller.close();
+      },
+    });
+    const result = await readGuideBody(request(stream));
+    if (extra === 0) {
+      assert.deepEqual(result, { ok: true, value: { label: "é" } });
+    } else {
+      assert.equal(result.status, 413);
+    }
+  }
+});
