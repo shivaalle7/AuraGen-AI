@@ -89,3 +89,17 @@ test("enforces the byte boundary without a content-length header", async () => {
     }
   }
 });
+
+test("returns a client error when the request stream fails", async () => {
+  const body = new ReadableStream({
+    pull(controller) {
+      controller.error(new Error("interrupted stream"));
+    },
+  });
+  assert.deepEqual(await readGuideBody(request(body)), {
+    ok: false,
+    status: 400,
+    message: "Unable to read request body",
+  });
+  assert.equal(body.locked, false);
+});

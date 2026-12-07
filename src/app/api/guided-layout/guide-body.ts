@@ -30,6 +30,8 @@ export async function readGuideBody(request: Request): Promise<GuideBody> {
       buffer.set(value, length);
       length += value.byteLength;
     }
+  } catch {
+    return { ok: false, status: 400, message: "Unable to read request body" };
   } finally {
     reader.releaseLock();
   }
