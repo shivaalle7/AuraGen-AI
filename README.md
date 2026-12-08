@@ -52,13 +52,13 @@ These are manual regression steps for the focus-handling behavior introduced in 
 With the development server running, use PowerShell to verify the request guard without making any live model calls. These deliberately invalid requests must be rejected before generation:
 
 ```powershell
-curl.exe -i -X POST http://localhost:3000/api/guided-layout -H "Content-Type: text/plain" --data-binary "{}"
-curl.exe -i -X POST http://localhost:3000/api/guided-layout -H "Content-Type: application/json" --data-binary "{"
+curl.exe -i -X POST http://localhost:3000/api/guided-layout -H "Origin: http://localhost:3000" -H "Content-Type: text/plain" --data-binary "{}"
+curl.exe -i -X POST http://localhost:3000/api/guided-layout -H "Origin: http://localhost:3000" -H "Content-Type: application/json" --data-binary "{"
 $body = " " * 257
-$body | curl.exe -i -X POST http://localhost:3000/api/guided-layout -H "Content-Type: application/json" --data-binary "@-"
+$body | curl.exe -i -X POST http://localhost:3000/api/guided-layout -H "Origin: http://localhost:3000" -H "Content-Type: application/json" --data-binary "@-"
 ```
 
-Expected HTTP statuses, in order: 415 (unsupported media type), 400 (malformed JSON), and 413 (oversized body). Do not use real financial information in smoke checks. The automated guide-body tests also cover streamed byte limits and invalid UTF-8.
+The same-origin header is required by the endpoint; omitting it returns HTTP 403 before body validation. Expected HTTP statuses, in order: 415 (unsupported media type), 400 (malformed JSON), and 413 (oversized body). Do not use real financial information in smoke checks. The automated guide-body tests also cover streamed byte limits and invalid UTF-8.
 
 ## Checks
 
