@@ -18,6 +18,13 @@ This runbook is for a reviewer to reproduce the current adaptive loan form demo 
 5. Repeat the scenario and choose **Use built-in guide**. Verify the flow works without a model key.
 6. Open **Adaptation diagnostics**. Confirm recent trigger, layout source, and elapsed-time metadata appear; export CSV and check that it contains error metadata but not financial form answers.
 
+## Timeout fallback verification
+
+1. Open `http://localhost:3000/?layoutDemo=timeout` in development and repeat the sample application's two failed submissions.
+2. Accept the guided offer and verify that the built-in guide opens when generation times out.
+3. Repeat and select the built-in guide while generation is pending. Verify that the form remains usable and existing answers are preserved.
+4. Record the actual layout source and elapsed time from Adaptation diagnostics; do not assume the two-second target was met.
+
 ## Keyboard and error recovery checks
 
 1. Select **Other** as the loan purpose, leave its description blank, and submit twice within 30 seconds.
@@ -28,7 +35,7 @@ This runbook is for a reviewer to reproduce the current adaptive loan form demo 
 
 ## API rejection smoke checks
 
-Use the commands in README's **Guided-layout API smoke checks** section. Expected responses for unsupported media type, malformed JSON, and oversized body are HTTP 415, 400, and 413 respectively. These are deliberately invalid requests; they should be rejected before a model call.
+Use the commands in README's **Guided-layout API smoke checks** section. Expected responses for unsupported media type, malformed JSON, and oversized body are HTTP 415, 400, and 413 respectively. Keep the same-origin header in each command; otherwise the endpoint rejects the request with HTTP 403 before parsing the body. These are deliberately invalid requests; they should be rejected before a model call.
 
 ## Quality gate and evidence
 
