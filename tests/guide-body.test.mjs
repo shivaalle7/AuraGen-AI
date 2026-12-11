@@ -103,3 +103,22 @@ test("returns a client error when the request stream fails", async () => {
   });
   assert.equal(body.locked, false);
 });
+
+test("rejects invalid headers before consuming request body bytes", async () => {
+  for (const [headers, status] of [
+    [{ "content-type": "text/plain" }, 415],
+    [{ "content-type": "application/json", "content-length": "257" }, 413],
+  ]) {
+    let reads = 0;
+    const body = new ReadableStream({
+      pull(controller) {
+        reads++;
+        controller.close();
+      },
+    }, { highWaterMark: 0 });
+    assert.equal((await readGuideBody(request(body, headers))).status, status);
+    assert.equal(reads, 0);
+    assert.equal(body.locked, false);
+    await body.cancel();
+  }
+});
