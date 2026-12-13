@@ -122,3 +122,14 @@ test("rejects invalid headers before consuming request body bytes", async () => 
     await body.cancel();
   }
 });
+
+test("releases the request reader after parsing succeeds or fails", async () => {
+  for (const [json, expected] of [
+    ['{"label":"ok"}', { ok: true, value: { label: "ok" } }],
+    ['{"label":', { ok: false, status: 400, message: "Invalid JSON" }],
+  ]) {
+    const req = request(json);
+    assert.deepEqual(await readGuideBody(req), expected);
+    assert.equal(req.body.locked, false);
+  }
+});
